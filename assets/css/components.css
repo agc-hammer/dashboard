@@ -1,0 +1,89 @@
+/* =====================
+   COMPONENTES (UI)
+   KPIs • Funil • Gráficos • Tabela/Editor • Form Controls • Botões
+   ===================== */
+
+/* ---------- Botões ---------- */
+.btn{background:#1f2a3a; color:var(--ink); border:1px solid var(--line); padding:10px 14px; border-radius:12px; cursor:pointer; transition:transform .06s ease, box-shadow .12s ease, background .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55; cursor:not-allowed}
+.btn.primary{background:#0f5e86; border-color:#1876ad}
+.btn.primary:hover{background:#136a9a}
+.btn.ghost{background:transparent}
+
+/* ---------- Inputs & Selects ---------- */
+label{font-size:12px; color:var(--muted)}
+select, input[type="text"], input[type="number"], input[type="date"]{
+  width:100%; background:#0e1420; color:var(--ink); border:1px solid #29394a; border-radius:10px; padding:10px;
+  transition:border-color .12s ease, box-shadow .12s ease
+}
+select:focus, input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in sRGB, var(--accent) 30%, transparent)}
+input[type="file"]{display:block}
+
+/* ---------- Prévia de Upload ---------- */
+.preview{max-height:220px; overflow:auto; border-top:1px dashed #335; padding-top:12px}
+.preview table{width:100%; border-collapse:collapse}
+.preview th, .preview td{border:1px solid #263246; padding:6px 8px; font-size:12px}
+
+/* ---------- KPIs ---------- */
+.kpis, .kpis-2{display:grid; gap:14px}
+.kpi{padding:16px; border-radius:var(--radius); color:#0b0f18; font-weight:800; box-shadow:var(--shadow)}
+.kpi small{display:block; font-size:12px; opacity:.8}
+.kpi .big{font-size:24px; margin-top:6px}
+.kpi.invest{background:var(--kpi-invest)}
+.kpi.impr{background:var(--kpi-impr)}
+.kpi.cliques{background:var(--kpi-cliques)}
+.kpi.msg{background:var(--kpi-msg)}
+.kpi.cpm{background:var(--kpi-cpm)}
+.kpi.cpc{background:var(--kpi-cpc)}
+.kpi.ctr{background:var(--kpi-ctr)}
+.kpi.cpl{background:var(--kpi-cpl)}
+
+/* Estados de meta (opcionais) */
+.kpi[data-status="good"]{filter:saturate(1.05) brightness(1.03)}
+.kpi[data-status="ok"]{filter:saturate(.95)}
+.kpi[data-status="bad"]{filter:saturate(.9) brightness(.95)}
+
+/* ---------- Filtros ---------- */
+.filters{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+/* ---------- Gráficos ---------- */
+.chart{height:280px; border-radius:var(--radius); background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted); overflow:hidden}
+.chart canvas{width:100% !important; height:100% !important; display:block}
+
+/* ---------- Funil ---------- */
+.funnel{display:grid; gap:10px}
+.funnel-step{padding:14px; border-radius:14px; color:#0b0f18; font-weight:800; box-shadow:var(--shadow)}
+.funnel-step:nth-child(1){background:linear-gradient(90deg,var(--kpi-invest),var(--kpi-cliques))}
+.funnel-step:nth-child(2){background:linear-gradient(90deg,var(--kpi-cliques),var(--kpi-impr))}
+.funnel-step:nth-child(3){background:linear-gradient(90deg,var(--kpi-impr),var(--kpi-msg))}
+
+/* ---------- Exportação ---------- */
+.export{display:flex; gap:8px; justify-content:flex-end}
+
+/* ---------- Editor (Tabela) ---------- */
+.sheet{overflow:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--card-solid)}
+.sheet table{width:100%; border-collapse:collapse}
+.sheet th, .sheet td{border:1px solid #2a3646; padding:8px 10px; font-size:13px; white-space:nowrap}
+.sheet td input{width:100%; background:transparent; color:var(--ink); border:1px dashed transparent; border-radius:6px; padding:6px; transition:border-color .12s ease, box-shadow .12s ease}
+.sheet td input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in sRGB, var(--accent) 30%, transparent)}
+.changed{box-shadow:inset 0 0 0 2px color-mix(in sRGB, var(--accent) 45%, transparent)}
+
+/* ---------- Pílulas/Tabs ---------- */
+.tabs{display:flex; gap:8px}
+.tab{padding:10px 14px; border:1px solid #224; background:var(--chip); border-radius:999px; cursor:pointer; user-select:none; transition:background .12s ease, border-color .12s ease}
+.tab.active{background:#263246; border-color:#3a4a63}
+
+/* ---------- Cards & Seções ---------- */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+.section{padding:16px; margin-bottom:18px}
+
+/* ---------- Utilitários ---------- */
+.text-muted{color:var(--muted)}
+.badge{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:var(--chip); border:1px solid var(--line); font-size:12px}
+.badge .dot{width:8px; height:8px; border-radius:50%}
+.badge .dot.green{background:var(--kpi-invest)}
+.badge .dot.orange{background:var(--kpi-msg)}
+.badge .dot.purple{background:var(--kpi-impr)}
+.badge .dot.blue{background:var(--kpi-cliques)}

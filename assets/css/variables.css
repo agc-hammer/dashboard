@@ -1,0 +1,59 @@
+:root{
+  /* Tema dark e paleta viva do print + degradê da landing */
+  color-scheme: dark;
+
+  /* Fundo (landing Hammer) */
+  --bg-start:#000000;
+  --bg-end:#2b474b;
+
+  /* Texto e superfícies */
+  --ink:#eaf1ff;
+  --muted:#a9b5d0;
+  --line:#2d3947;
+  --card:#12172499;   /* vidro translúcido */
+  --card-solid:#121724;/* bloco sólido escuro */
+  --chip:#1b2230;     /* pílulas e tabs */
+  --accent:#00a2ff;   /* azul Hammer para foco/bordas */
+
+  /* Cores de KPI (fiéis ao print) */
+  --kpi-invest:#31d0aa;   /* verde neon */
+  --kpi-impr:#9b5de5;     /* roxo vibrante */
+  --kpi-cliques:#5cc8ff;  /* azul claro/turquesa */
+  --kpi-msg:#ff9f1c;      /* laranja forte */
+
+  /* Eficiência */
+  --kpi-cpm:#ff6b6b;      /* rosa/verm. suave */
+  --kpi-cpc:#f8d210;      /* dourado/amarelo */
+  --kpi-ctr:#c77dff;      /* lilás */
+  --kpi-cpl:#4361ee;      /* azul royal */
+
+  /* Cores para os gráficos (Chart.js) */
+  --chart-invest: var(--kpi-invest);
+  --chart-msg-line:#ff9f1c;
+  --chart-reach:#5cc8ff;
+  --chart-freq:#9b5de5;
+
+  /* Raios e sombra */
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-lg:24px;
+  --shadow:0 10px 30px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.03);
+
+  /* Escala de espaçamento */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+
+  /* Tipografia */
+  --font-system: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial;
+}
+
+/* Utilitário opcional para aplicar o fundo/cores base */
+body.theme-hammer{
+  background:linear-gradient(180deg,var(--bg-start),var(--bg-end));
+  color:var(--ink);
+  font-family:var(--font-system);
+}

@@ -1,0 +1,46 @@
+/* =====================
+   LAYOUT & ESTRUTURA
+   (grid, cards, tabs, responsivo)
+   ===================== */
+
+/* Base */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; font:14px/1.5 var(--font-system, system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial); color:var(--ink);
+  background:linear-gradient(180deg,var(--bg-start),var(--bg-end));}
+
+/* Container geral */
+.wrap{max-width:1280px; margin:24px auto; padding:0 16px}
+
+/* Header / Branding */
+header.app{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px}
+.brand{display:flex; align-items:center; gap:12px}
+.brand .logo{width:36px; height:36px; border-radius:50%; background:radial-gradient(circle,#00a2ff 0%,#0166a2 60%,#012843 100%); box-shadow:var(--shadow)}
+h1{margin:0; font-weight:800; letter-spacing:.2px; font-size:18px}
+
+/* Tabs */
+.tabs{display:flex; gap:8px}
+.tab{padding:10px 14px; border:1px solid #224; background:var(--chip); border-radius:999px; cursor:pointer; user-select:none}
+.tab.active{background:#263246; border-color:#3a4a63}
+
+/* Painéis */
+.panel{display:none}
+.panel.active{display:block}
+
+/* Cartões e seções */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+.section{padding:16px; margin-bottom:18px}
+
+/* Grid utilitário */
+.row{display:grid; gap:16px}
+.row.cols-2{grid-template-columns:1fr 1fr}
+.row.cols-3{grid-template-columns:repeat(3,1fr)}
+.row.cols-4{grid-template-columns:repeat(4,1fr)}
+
+/* Responsivo */
+@media (max-width:980px){
+  .row.cols-2,.row.cols-3,.row.cols-4{grid-template-columns:1fr}
+}
+
+/* Espaçador utilitário */
+.spacer{height:8px}

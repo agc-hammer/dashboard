@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DASHBOARD — HAMMER (Firebase Ready)</title>
+
+  <style id="inline-css">
+  :root{
+    color-scheme:dark;
+    --bg-start:#000000; --bg-end:#2b474b;
+    --ink:#eaf1ff; --muted:#a9b5d0; --line:#2d3947;
+    --card:#12172499; --card-solid:#121724; --chip:#1b2230;
+    --accent:#00a2ff;
+    --kpi-invest:#31d0aa; --kpi-impr:#9b5de5; --kpi-cliques:#5cc8ff; --kpi-msg:#ff9f1c;
+    --kpi-cpm:#ff6b6b; --kpi-cpc:#f8d210; --kpi-ctr:#c77dff; --kpi-cpl:#4361ee;
+    --chart-invest:var(--kpi-invest); --chart-msg-line:#ff9f1c;
+    --chart-reach:#5cc8ff; --chart-freq:#9b5de5;
+    --radius:16px; --radius-sm:10px; --radius-lg:24px;
+    --shadow:0 10px 30px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.03);
+    --font-system:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial;
+  }
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0; background:linear-gradient(180deg,var(--bg-start),var(--bg-end)); color:var(--ink); font:14px/1.5 var(--font-system)}
+  .wrap{max-width:1280px;margin:24px auto;padding:0 16px}
+  header.app{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{width:44px;height:44px;border-radius:8px;box-shadow:var(--shadow);display:block;object-fit:contain;background:none}
+  h1{margin:0;font-weight:800;letter-spacing:.2px;font-size:18px}
+  .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tabs{display:flex;gap:8px}
+  .tab{padding:10px 14px;border:1px solid #224;background:var(--chip);border-radius:999px;cursor:pointer;user-select:none;transition:background .12s ease,border-color .12s ease}
+  .tab.active{background:#263246;border-color:#3a4a63}
+  .auth{display:flex;gap:8px;align-items:center}
+  .hint{color:var(--muted);font-size:12px}
+  .panel{display:none} .panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .section{padding:16px;margin-bottom:18px}
+  .row{display:grid;gap:16px} .row.cols-2{grid-template-columns:1fr 1fr} .row.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:980px){.row.cols-2,.row.cols-3{grid-template-columns:1fr}}
+  .spacer{height:8px}
+  .btn{background:#1f2a3a;color:var(--ink);border:1px solid var(--line);padding:10px 14px;border-radius:12px;cursor:pointer;transition:transform .06s ease,box-shadow .12s ease,background .12s ease}
+  .btn:hover{transform:translateY(-1px)} .btn:active{transform:translateY(0)} .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.primary{background:#0f5e86;border-color:#1876ad} .btn.primary:hover{background:#136a9a}
+  .btn.ghost{background:transparent}
+  label{font-size:12px;color:var(--muted)}
+  select,input[type="text"],input[type="number"],input[type="date"]{width:100%;background:#0e1420;color:var(--ink);border:1px solid #29394a;border-radius:10px;padding:10px;transition:border-color .12s ease,box-shadow .12s ease}
+  select:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,162,255,.3)}
+  input[type="file"]{display:block}
+  .preview{max-height:220px;overflow:auto;border-top:1px dashed #335;padding-top:12px}
+  .preview table{width:100%;border-collapse:collapse}
+  .preview th,.preview td{border:1px solid #263246;padding:6px 8px;font-size:12px}
+  .kpis,.kpis-2{display:grid;gap:14px}
+  .kpi{padding:16px;border-radius:var(--radius);color:#0b0f18;font-weight:800;box-shadow:var(--shadow)}
+  .kpi small{display:block;font-size:12px;opacity:.8} .kpi .big{font-size:24px;margin-top:6px}
+  .kpi.invest{background:var(--kpi-invest)} .kpi.impr{background:var(--kpi-impr)} .kpi.cliques{background:var(--kpi-cliques)} .kpi.msg{background:var(--kpi-msg)}
+  .kpi.cpm{background:var(--kpi-cpm)} .kpi.cpc{background:var(--kpi-cpc)} .kpi.ctr{background:var(--kpi-ctr)} .kpi.cpl{background:var(--kpi-cpl)}
+  .kpi[data-status="good"]{filter:saturate(1.05) brightness(1.03)} .kpi[data-status="bad"]{filter:saturate(.9) brightness(.95)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chart{height:280px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden}
+  .chart canvas{width:100%!important;height:100%!important;display:block}
+  .funnel{display:grid;gap:10px}
+  .funnel-step{padding:14px;border-radius:14px;color:#0b0f18;font-weight:800;box-shadow:var(--shadow)}
+  .funnel-step:nth-child(1){background:linear-gradient(90deg,var(--kpi-invest),var(--kpi-cliques))}
+  .funnel-step:nth-child(2){background:linear-gradient(90deg,var(--kpi-cliques),var(--kpi-impr))}
+  .funnel-step:nth-child(3){background:linear-gradient(90deg,var(--kpi-impr),var(--kpi-msg))}
+  .sheet{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card-solid)}
+  .sheet table{width:100%;border-collapse:collapse}
+  .sheet th,.sheet td{border:1px solid #2a3646;padding:8px 10px;font-size:13px;white-space:nowrap}
+  .sheet td input{width:100%;background:transparent;color:var(--ink);border:1px dashed transparent;border-radius:6px;padding:6px;transition:border-color .12s ease,box-shadow .12s ease}
+  .sheet td input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,162,255,.3)}
+  .changed{box-shadow:inset 0 0 0 2px rgba(0,162,255,.45)}
+  .export{display:flex;gap:8px;justify-content:flex-end}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="app">
+      <div class="brand">
+        <img src="assets/img/logo.png" alt="Hammer" class="logo" />
+        <div>
+          <h1>DASHBOARD — HAMMER</h1>
+          <div class="hint">Upload → Mapeamento → Dashboard → Editor → Exportar</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <nav class="tabs" role="tablist">
+          <div class="tab active" data-tab="upload" role="tab" aria-selected="true">1) Upload & Mapeamento</div>
+          <div class="tab" data-tab="dash" role="tab">2) Dashboard</div>
+          <div class="tab" data-tab="editor" role="tab">3) Editor</div>
+        </nav>
+
+        <div class="auth">
+          <button class="btn" id="btn-login">Entrar</button>
+          <button class="btn ghost" id="btn-logout" style="display:none">Sair</button>
+          <span id="whoami" class="hint"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== SEÇÃO 1 ===== -->
+    <section id="panel-upload" class="panel active">
+      <div class="card section">
+        <h2>📂 Upload do Relatório</h2>
+        <div class="spacer"></div>
+        <div class="upload-zone">
+          <div>
+            <label for="fileInput">Selecione o arquivo (CSV/XLSX)</label>
+            <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" />
+          </div>
+          <div class="hint">Após o upload, mapeie as colunas (preferir aba <em>Raw Data Report</em> do arquivo).</div>
+          <div class="map-grid" style="display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:8px">
+            <div><label>Data</label><select id="map-date"><option>Selecione…</option></select></div>
+            <div><label>Alcance</label><select id="map-reach"><option>Selecione…</option></select></div>
+            <div><label>Impressões</label><select id="map-impr"><option>Selecione…</option></select></div>
+            <div><label>Frequência</label><select id="map-freq"><option>Selecione…</option></select></div>
+            <div><label>Cliques (todos)</label><select id="map-clicks"><option>Selecione…</option></select></div>
+            <div><label>Mensagens</label><select id="map-msg"><option>Selecione…</option></select></div>
+            <div><label>CPC</label><select id="map-cpc"><option>Selecione…</option></select></div>
+            <div><label>CTR</label><select id="map-ctr"><option>Selecione…</option></select></div>
+            <div><label>Custo/Mensagem (CPL)</label><select id="map-cpl"><option>Selecione…</option></select></div>
+            <div><label>Investimento (opcional)</label><select id="map-spend"><option>Selecione…</option></select></div>
+          </div>
+          <div class="spacer"></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+            <button class="btn primary" id="btn-processar">Carregar & Processar</button>
+            <span class="hint">Sem Investimento? Estimamos por <b>CPC × Cliques</b> (editável no Editor).</span>
+          </div>
+          <div class="preview" id="previewArea">
+            <table class="preview" id="previewTable">
+              <thead><tr><th>Prévia</th></tr></thead>
+              <tbody><tr><td>Pré-visualização (até 5 linhas) aparecerá aqui.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SEÇÃO 2 ===== -->
+    <section id="panel-dash" class="panel">
+      <div class="card section">
+        <h2>📊 Dashboard — Visão Geral</h2>
+        <div class="spacer"></div>
+
+        <div class="row">
+          <div class="filters">
+            <div><label>Data inicial</label><input type="date" id="fDateStart" /></div>
+            <div><label>Data final</label><input type="date" id="fDateEnd" /></div>
+            <button class="btn" id="btn-aplicar-filtros">Aplicar filtros</button>
+            <button class="btn ghost" id="btn-limpar-filtros">Limpar</button>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="kpis">
+          <div class="kpi invest"><small>Investimento</small><div class="big" id="kpi-invest">R$ 0,00</div></div>
+          <div class="kpi impr"><small>Impressões</small><div class="big" id="kpi-impr">0</div></div>
+          <div class="kpi cliques"><small>Cliques</small><div class="big" id="kpi-cliques">0</div></div>
+          <div class="kpi msg"><small>Mensagens</small><div class="big" id="kpi-msg">0</div></div>
+        </div>
+
+        <div class="kpis-2">
+          <div class="kpi cpm"><small>CPM</small><div class="big" id="kpi-cpm">R$ 0,00</div></div>
+          <div class="kpi cpc"><small>CPC</small><div class="big" id="kpi-cpc">R$ 0,00</div></div>
+          <div class="kpi ctr"><small>CTR</small><div class="big" id="kpi-ctr">0%</div></div>
+          <div class="kpi cpl"><small>CPL (Custo/Mensagem)</small><div class="big" id="kpi-cpl">R$ 0,00</div></div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="row cols-2">
+          <div class="chart" id="chart-a"><canvas id="canvas-a" aria-label="Gráfico Investimento × Mensagens"></canvas></div>
+          <div class="chart" id="chart-b"><canvas id="canvas-b" aria-label="Gráfico Alcance & Frequência"></canvas></div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="row cols-2">
+          <div class="card section">
+            <h3>Funil</h3>
+            <div class="spacer"></div>
+            <div class="funnel">
+              <div class="funnel-step" id="funnel-1">Alcance: <span>0</span></div>
+              <div class="funnel-step" id="funnel-2">Cliques: <span>0</span> (<span>0%</span>)</div>
+              <div class="funnel-step" id="funnel-3">Mensagens: <span>0</span> (<span>0%</span>)</div>
+            </div>
+          </div>
+          <div class="card section">
+            <h3>Observações / Metas</h3>
+            <div class="hint">Defina metas para colorir status (bom/ruim) — opcional.</div>
+            <div class="row cols-2" style="margin-top:8px">
+              <div><label>Meta CPM (R$)</label><input type="number" id="meta-cpm" step="0.01" placeholder="ex.: 3.00" /></div>
+              <div><label>Meta CPC (R$)</label><input type="number" id="meta-cpc" step="0.01" placeholder="ex.: 0.50" /></div>
+              <div><label>Meta CTR (%)</label><input type="number" id="meta-ctr" step="0.01" placeholder="ex.: 1.50" /></div>
+              <div><label>Meta CPL (R$)</label><input type="number" id="meta-cpl" step="0.01" placeholder="ex.: 6.00" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="export">
+          <button class="btn" id="btn-save-version">Salvar versão (nuvem)</button>
+          <button class="btn" id="btn-history">Histórico</button>
+          <button class="btn" id="btn-export-pdf">Salvar como PDF</button>
+          <button class="btn" id="btn-export-img">Salvar como JPG/PNG</button>
+        </div>
+
+        <div id="history-list" class="card section" style="display:none">
+          <h3>Histórico</h3>
+          <div id="history-items" class="row" style="grid-template-columns:1fr"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SEÇÃO 3 ===== -->
+    <section id="panel-editor" class="panel">
+      <div class="card section">
+        <h2>✏️ Editor de Dados</h2>
+        <div class="toolbar" style="margin:8px 0">
+          <button class="btn" id="btn-undo">⏪ Desfazer</button>
+          <button class="btn" id="btn-redo">⏩ Refazer</button>
+          <button class="btn ghost" id="btn-reset">🔄 Resetar</button>
+          <button class="btn" id="btn-save-session">💾 Salvar Sessão</button>
+          <button class="btn" id="btn-export-csv">⬇️ Exportar CSV</button>
+          <button class="btn primary" id="btn-apply">🔃 Aplicar ao Dashboard</button>
+        </div>
+
+        <div class="sheet">
+          <table class="sheet" id="table-editor" aria-label="Planilha editável">
+            <thead>
+              <tr>
+                <th>Data</th><th>Alcance</th><th>Impressões</th><th>Frequência</th><th>Cliques</th>
+                <th>Mensagens</th><th>Investimento (R$)</th><th>CPM</th><th>CPC</th><th>CTR (%)</th><th>CPL (R$)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="hint">Todas as células são editáveis. Clique em “Aplicar ao Dashboard” para refletir.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== VENDORS (CDN) ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/locale/pt-br.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
+
+  <!-- ===== APP (fluxo principal) ===== -->
+  <script>
+  (function(){
+    const state = window.HammerState = {
+      rawRows:[], headers:[], mapped:[], edited:[],
+      maps:{date:null,reach:null,impr:null,freq:null,clicks:null,msg:null,cpc:null,ctr:null,cpl:null,spend:null},
+      charts:{a:null,b:null}, undo:[], redo:[]
+    };
+    const fmt = window.HammerFmt = {
+      num:(v)=> new Intl.NumberFormat('pt-BR').format(Number(v||0)),
+      money:(v)=> new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0)),
+      toDate:(v)=>{
+        if(v instanceof Date) return v;
+        if(typeof v==='number') return new Date((v-25569)*86400*1000);
+        const t=String(v??'').trim();
+        if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return new Date(t);
+        const parts=t.split(/[\/\-.]/);
+        if(parts.length===3){
+          const [a,b,c]=parts; const dd=a.length===4?c:a; const mm=a.length===4?b:b; const yy=a.length===4?a:c;
+          const Y=String(yy).length===2?('20'+yy):yy; const dt=new Date(Number(Y), Number(mm)-1, Number(dd));
+          return isNaN(dt)?null:dt;
+        }
+        const dt=new Date(t); return isNaN(dt)?null:dt;
+      }
+    };
+    function fillSelectOptions(id, headers){
+      const el=document.getElementById(id); if(!el) return;
+      el.innerHTML='<option>Selecione…</option>'+headers.map(h=>`<option value="${h}">${h}</option>`).join('');
+    }
+    function snapshot(){ state.undo.push(JSON.stringify(state.edited)); state.redo=[]; }
+    function restoreSession(){
+      try{ const raw=localStorage.getItem('hammer_dash_session'); if(!raw) return false;
+        const obj=JSON.parse(raw); if(obj && Array.isArray(obj.edited)){ state.edited=obj.edited; if(obj.maps) state.maps={...state.maps,...obj.maps}; return true; }
+      }catch(e){} return false;
+    }
+    function saveSession(){ try{ localStorage.setItem('hammer_dash_session', JSON.stringify({edited:state.edited,maps:state.maps})); return true;}catch(e){return false;} }
+    function getRowsByDateRange(){
+      const s=document.getElementById('fDateStart')?.value||''; const e=document.getElementById('fDateEnd')?.value||'';
+      const start=s?new Date(s):null; const end=e?new Date(e):null;
+      return state.edited.filter(r=>{ const d=fmt.toDate(r.date); if(!d) return false; if(start && d<start) return false; if(end && d>end) return false; return true; });
+    }
+    function initTabs(){
+      const tabs=document.querySelectorAll('.tab');
+      const panels={ upload:document.getElementById('panel-upload'), dash:document.getElementById('panel-dash'), editor:document.getElementById('panel-editor') };
+      tabs.forEach(t=> t.addEventListener('click',()=>{
+        tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active');
+        Object.values(panels).forEach(p=>p.classList.remove('active'));
+        const k=t.dataset.tab; if(panels[k]) panels[k].classList.add('active');
+      }));
+    }
+
+    // Upload
+    function renderPreview(headers, rows){
+      const table=document.getElementById('previewTable'); if(!table) return;
+      if(!headers.length){
+        table.innerHTML='<thead><tr><th>Prévia</th></tr></thead><tbody><tr><td>Nenhum dado detectado.</td></tr></tbody>';
+        return;
+      }
+      const head='<tr>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+      const body=rows.slice(0,5).map(r=> '<tr>'+ headers.map(h=>`<td>${r[h]??''}</td>`).join('') +'</tr>').join('');
+      table.innerHTML=`<thead>${head}</thead><tbody>${body}</tbody>`;
+    }
+    function handleRows(rows){
+      const data=(rows||[]).filter(r=> Object.values(r).some(v=> String(v??'').trim()!==''));
+      state.rawRows=data; state.headers=Object.keys(data[0]||{});
+      ['map-date','map-reach','map-impr','map-freq','map-clicks','map-msg','map-cpc','map-ctr','map-cpl','map-spend'].forEach(id=> fillSelectOptions(id,state.headers));
+      renderPreview(state.headers, data);
+    }
+    function parseCSV(file){
+      const Papa=window.Papa; if(!Papa){ alert('PapaParse não encontrado.'); return; }
+      Papa.parse(file,{ header:true, skipEmptyLines:true,
+        complete:(res)=>handleRows(res.data),
+        error:(err)=>{ console.error(err); alert('Falha ao ler CSV.'); }
+      });
+    }
+    function parseXLSX(file){
+      const XLSX=window.XLSX; if(!XLSX){ alert('SheetJS (XLSX) não encontrado.'); return; }
+      const reader=new FileReader();
+      reader.onload=(e)=>{
+        try{
+          const data=new Uint8Array(e.target.result);
+          const wb=XLSX.read(data,{type:'array'});
+          const name=wb.SheetNames.find(n=>/raw data report/i.test(n)) || wb.SheetNames[0];
+          const sheet=wb.Sheets[name];
+          const rows=XLSX.utils.sheet_to_json(sheet,{defval:''});
+          handleRows(rows);
+        }catch(err){ console.error(err); alert('Falha ao ler XLSX.'); }
+      };
+      reader.onerror=(e)=>{ console.error(e); alert('Falha ao abrir XLSX.'); };
+      reader.readAsArrayBuffer(file);
+    }
+    function bindUpload(){
+      const input=document.getElementById('fileInput'); if(!input) return;
+      input.addEventListener('change',(ev)=>{
+        const file=ev.target.files?.[0]; if(!file) return;
+        const name=(file.name||'').toLowerCase();
+        if(/\.csv$/.test(name)) parseCSV(file);
+        else if(/\.(xlsx|xls)$/.test(name)) parseXLSX(file);
+        else alert('Formato não suportado. Use .csv, .xlsx ou .xls');
+      });
+    }
+
+    // Map & Normalize
+    function readMapping(){
+      const ids={date:'map-date',reach:'map-reach',impr:'map-impr',freq:'map-freq',clicks:'map-clicks',msg:'map-msg',cpc:'map-cpc',ctr:'map-ctr',cpl:'map-cpl',spend:'map-spend'};
+      state.maps = Object.fromEntries(Object.entries(ids).map(([k,id])=>{
+        const el=document.getElementById(id); const v=el&&el.value&&el.value!=='Selecione…'? el.value:null; return [k,v];
+      }));
+      return state.maps;
+    }
+    function parsePercentLike(x){
+      const s=String(x??'').trim(); if(!s) return NaN;
+      if(s.includes('%')){ const n=Number(s.replace('%','').replace(',','.')); return isNaN(n)?NaN:(n/100); }
+      const n=Number(s.replace(',','.')); if(isNaN(n)) return NaN;
+      return n>1? (n/100) : n;
+    }
+    function normalizeFromMap(){
+      const m=state.maps;
+      if(!m||!m.date){ alert('Mapeie pelo menos a coluna de Data.'); return []; }
+      const out=[];
+      for(const o of (state.rawRows||[])){
+        const date=fmt.toDate(o[m.date]); if(!date) continue;
+        const reach=Number(o[m.reach])||0, impr=Number(o[m.impr])||0, clicks=Number(o[m.clicks])||0, msg=Number(o[m.msg])||0;
+        const freq=(m.freq && o[m.freq]!==undefined && o[m.freq]!=='') ? Number(o[m.freq])||0 : (reach>0 ? (impr/reach) : 0);
+        let ctr=(m.ctr && o[m.ctr]!==undefined && o[m.ctr]!=='') ? parsePercentLike(o[m.ctr]) : (impr>0 ? (clicks/impr) : 0);
+        if(!isFinite(ctr)) ctr=0;
+        const cpcCol=Number(String(o[m.cpc]??'').replace(',','.'))||0;
+        const cplCol=Number(String(o[m.cpl]??'').replace(',','.'))||0;
+        let spend=m.spend ? (Number(String(o[m.spend]??'').replace(',','.'))||0) : 0;
+        if(!spend && cpcCol && clicks) spend=cpcCol*clicks;
+        const cpm=impr>0 ? (spend/impr*1000) : 0;
+        const cpc=clicks>0 ? (spend/clicks) : (cpcCol || 0);
+        const cpl=msg>0 ? (spend/msg) : (cplCol || 0);
+        out.push({ date, reach, impr, freq, clicks, msg, spend, cpm, cpc, ctr, cpl });
+      }
+      state.mapped=out; state.edited=JSON.parse(JSON.stringify(out));
+      return out;
+    }
+    function bindMapping(){
+      const btn=document.getElementById('btn-processar'); if(!btn) return;
+      btn.addEventListener('click', ()=>{
+        readMapping(); if(!state.maps.date) return;
+        const mapped=normalizeFromMap();
+        document.dispatchEvent(new CustomEvent('hammer:data-mapped',{ detail:{ mapped } }));
+      });
+    }
+
+    // KPIs & Funnel
+    const sum=(rows,k)=> rows.reduce((a,b)=> a+(Number(b[k])||0),0);
+    function computeAgg(rows){
+      const invest=sum(rows,'spend'), impr=sum(rows,'impr'), clicks=sum(rows,'clicks'), msg=sum(rows,'msg'), reach=sum(rows,'reach');
+      const cpm=impr>0? invest/impr*1000:0, cpc=clicks>0? invest/clicks:0, ctr=impr>0? clicks/impr:0, cpl=msg>0? invest/msg:0;
+      const rateClick=reach>0? clicks/reach:0, rateMsg=clicks>0? msg/clicks:0;
+      return { invest, impr, clicks, msg, reach, cpm, cpc, ctr, cpl, rateClick, rateMsg };
+    }
+    function updateKpis(a){
+      const el=id=>document.getElementById(id);
+      el('kpi-invest').textContent=fmt.money(a.invest);
+      el('kpi-impr').textContent=fmt.num(a.impr);
+      el('kpi-cliques').textContent=fmt.num(a.clicks);
+      el('kpi-msg').textContent=fmt.num(a.msg);
+      el('kpi-cpm').textContent=fmt.money(a.cpm);
+      el('kpi-cpc').textContent=fmt.money(a.cpc);
+      el('kpi-ctr').textContent=(a.ctr*100).toFixed(2)+'%';
+      el('kpi-cpl').textContent=fmt.money(a.cpl);
+    }
+    function updateFunnel(a){
+      const q=sel=>document.querySelector(sel);
+      q('#funnel-1 span').textContent=fmt.num(a.reach);
+      q('#funnel-2 span:nth-child(1)').textContent=fmt.num(a.clicks);
+      q('#funnel-2 span:nth-child(2)').textContent=(a.rateClick*100).toFixed(1)+'%';
+      q('#funnel-3 span:nth-child(1)').textContent=fmt.num(a.msg);
+      q('#funnel-3 span:nth-child(2)').textContent=(a.rateMsg*100).toFixed(1)+'%';
+    }
+    function applyMetaStatus(a){
+      const meta={
+        cpm:Number(document.getElementById('meta-cpm')?.value.replace(',','.')||'')||null,
+        cpc:Number(document.getElementById('meta-cpc')?.value.replace(',','.')||'')||null,
+        ctr:Number(document.getElementById('meta-ctr')?.value.replace(',','.')||'')||null,
+        cpl:Number(document.getElementById('meta-cpl')?.value.replace(',','.')||'')||null
+      };
+      const set=(cls,status)=>{ const el=document.querySelector('.kpi.'+cls); if(!el) return; if(!status) el.removeAttribute('data-status'); else el.setAttribute('data-status',status); };
+      if(meta.cpm!=null){ set('cpm', a.cpm<=meta.cpm?'good':'bad'); }
+      if(meta.cpc!=null){ set('cpc', a.cpc<=meta.cpc?'good':'bad'); }
+      if(meta.ctr!=null){ const ctrPct=a.ctr*100; set('ctr', ctrPct>=meta.ctr?'good':'bad'); }
+      if(meta.cpl!=null){ set('cpl', a.cpl<=meta.cpl?'good':'bad'); }
+    }
+    function renderAll(){
+      const rows=getRowsByDateRange(); const agg=computeAgg(rows);
+      updateKpis(agg); updateFunnel(agg); applyMetaStatus(agg);
+      document.dispatchEvent(new CustomEvent('hammer:kpis-rendered',{ detail:{ rows, agg } }));
+    }
+
+    // Charts
+    function theme(){
+      const r=getComputedStyle(document.documentElement);
+      return { invest:r.getPropertyValue('--chart-invest').trim()||'#31d0aa',
+               msg:r.getPropertyValue('--chart-msg-line').trim()||'#ff9f1c',
+               reach:r.getPropertyValue('--chart-reach').trim()||'#5cc8ff',
+               freq:r.getPropertyValue('--chart-freq').trim()||'#9b5de5',
+               ink:r.getPropertyValue('--ink').trim()||'#eaf1ff' };
+    }
+    function groupByDay(rows){
+      const by=new Map();
+      for(const r of rows){
+        const d=new Date(r.date); if(!isFinite(d)) continue;
+        const key=d.toISOString().slice(0,10);
+        if(!by.has(key)) by.set(key,{spend:0,msg:0,reach:0,impr:0});
+        const acc=by.get(key);
+        acc.spend+=(Number(r.spend)||0); acc.msg+=(Number(r.msg)||0);
+        acc.reach+=(Number(r.reach)||0); acc.impr+=(Number(r.impr)||0);
+      }
+      const labels=[...by.keys()].sort();
+      const spend=labels.map(k=>by.get(k).spend);
+      const msg   =labels.map(k=>by.get(k).msg);
+      const reach =labels.map(k=>by.get(k).reach);
+      const freq  =labels.map(k=>{ const v=by.get(k); return v.reach>0? (v.impr/v.reach):0; });
+      return { labels, spend, msg, reach, freq };
+    }
+    function renderChartA({labels,spend,msg}){
+      const el=document.getElementById('canvas-a'); if(!el) return;
+      if(state.charts.a) state.charts.a.destroy();
+      const c=theme();
+      state.charts.a=new Chart(el,{
+        type:'bar',
+        data:{ labels, datasets:[
+          { type:'bar', label:'Investimento (R$)', data:spend, yAxisID:'y', borderWidth:0, backgroundColor:c.invest },
+          { type:'line', label:'Mensagens', data:msg, yAxisID:'y1', tension:.3, borderColor:c.msg, pointRadius:3 }
+        ]},
+        options:{ responsive:true, maintainAspectRatio:false,
+          scales:{ y:{position:'left',beginAtZero:true,ticks:{color:theme().ink}},
+                   y1:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{color:theme().ink}},
+                   x:{ticks:{color:theme().ink}} },
+          plugins:{ legend:{ labels:{ color: theme().ink } } }
+        }
+      });
+    }
+    function renderChartB({labels,reach,freq}){
+      const el=document.getElementById('canvas-b'); if(!el) return;
+      if(state.charts.b) state.charts.b.destroy();
+      const c=theme();
+      state.charts.b=new Chart(el,{
+        type:'bar',
+        data:{ labels, datasets:[
+          { label:'Alcance', data:reach, backgroundColor:c.reach },
+          { label:'Frequência', data:freq, backgroundColor:c.freq }
+        ]},
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{ labels:{ color: theme().ink } } },
+          scales:{ x:{ ticks:{ color: theme().ink } }, y:{ beginAtZero:true, ticks:{ color: theme().ink } } }
+        }
+      });
+    }
+    function setupCharts(){
+      document.addEventListener('hammer:kpis-rendered',(ev)=>{
+        const rows=ev.detail?.rows||[]; const grouped=groupByDay(rows);
+        renderChartA(grouped); renderChartB(grouped);
+      });
+    }
+
+    // Editor
+    const FIELDS=['date','reach','impr','freq','clicks','msg','spend','cpm','cpc','ctr','cpl'];
+    function toInputDate(v){
+      const d=v instanceof Date? v : new Date(v);
+      if(!d || isNaN(d.getTime())) return '';
+      const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), da=String(d.getDate()).padStart(2,'0');
+      return `${y}-${m}-${da}`;
+    }
+    function recalcDerived(r){
+      const inv=Number(r.spend)||0, impr=Number(r.impr)||0, clk=Number(r.clicks)||0, msg=Number(r.msg)||0;
+      r.cpm=impr>0? inv/impr*1000:0; r.cpc=clk>0? inv/clk:0; r.ctr=impr>0? clk/impr:0; r.cpl=msg>0? inv/msg:0;
+    }
+    function buildRow(r){
+      const tr=document.createElement('tr');
+      FIELDS.forEach((f)=>{
+        const td=document.createElement('td'); const input=document.createElement('input');
+        input.value=(f==='date')? toInputDate(r[f]) : (r[f]??'');
+        input.addEventListener('change', ()=>{
+          snapshot();
+          if(f==='date'){ r[f]=input.value; } else { r[f]=Number(String(input.value).replace(',','.')); }
+          recalcDerived(r); input.classList.add('changed');
+        });
+        td.appendChild(input); tr.appendChild(td);
+      });
+      return tr;
+    }
+    function populateTable(rows){
+      const tbody=document.querySelector('#table-editor tbody'); if(!tbody) return;
+      tbody.innerHTML=''; rows.forEach(r=> tbody.appendChild(buildRow(r)));
+    }
+    function doUndo(){ if(!state.undo.length) return;
+      state.redo.push(JSON.stringify(state.edited)); state.edited=JSON.parse(state.undo.pop());
+      populateTable(state.edited); document.dispatchEvent(new CustomEvent('hammer:data-edited',{ detail:{ rows:state.edited } }));
+    }
+    function doRedo(){ if(!state.redo.length) return;
+      state.undo.push(JSON.stringify(state.edited)); state.edited=JSON.parse(state.redo.pop());
+      populateTable(state.edited); document.dispatchEvent(new CustomEvent('hammer:data-edited',{ detail:{ rows:state.edited } }));
+    }
+    function doReset(){ if(!confirm('Voltar aos dados originais do arquivo?')) return;
+      state.edited=JSON.parse(JSON.stringify(state.mapped)); state.undo=[]; state.redo=[];
+      populateTable(state.edited); document.dispatchEvent(new CustomEvent('hammer:data-edited',{ detail:{ rows:state.edited } }));
+    }
+    function doApply(){
+      document.dispatchEvent(new CustomEvent('hammer:data-edited',{ detail:{ rows:state.edited } }));
+      document.querySelector('.tab[data-tab="dash"]')?.click();
+    }
+    function doSaveSession(){ alert(saveSession()? 'Sessão salva localmente.' : 'Não foi possível salvar a sessão.'); }
+    function toCSV(rows){
+      const esc=(s)=>{ const v=(s==null?'':String(s)); return /[",\n]/.test(v)? `"${v.replace(/"/g,'""')}"` : v; };
+      const head=FIELDS.join(',');
+      const body=rows.map(r=> FIELDS.map(k=>{
+        if(k==='date') return esc(toInputDate(r[k]));
+        if(k==='ctr')  return esc(((Number(r[k])||0)*100).toFixed(4));
+        return esc(r[k]);
+      }).join(',')).join('\n');
+      return head+'\n'+body;
+    }
+    function doExportCSV(){
+      try{
+        const csv=toCSV(state.edited||[]);
+        const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a'); a.href=url; a.download='dados_editados.csv';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }catch(e){ console.error(e); alert('Falha ao exportar CSV.'); }
+    }
+
+    /* ====== EXPORTAÇÃO (IMAGEM OK + PDF HI-RES) ====== */
+    async function exportImage({ selector='#panel-dash', filename='dashboard-hammer.jpg', format='jpg', quality=0.98, scale=4 }={})
+    {
+      const html2canvas=window.html2canvas; if(!html2canvas) return alert('html2canvas não encontrado.');
+      const elem=document.querySelector(selector); if(!elem) return alert('Elemento para exportação não encontrado.');
+      try{
+        const canvas=await html2canvas(elem,{
+          scale, useCORS:true, allowTaint:true, backgroundColor:null,
+          willReadFrequently:true, logging:false,
+          windowWidth: elem.scrollWidth, windowHeight: elem.scrollHeight
+        });
+        const mime=format==='png'?'image/png':'image/jpeg';
+        const dataUrl=canvas.toDataURL(mime,quality);
+        const link=document.createElement('a'); link.download=filename || (format==='png'?'dashboard-hammer.png':'dashboard-hammer.jpg');
+        link.href=dataUrl; document.body.appendChild(link); link.click(); link.remove();
+      }catch(e){ console.error(e); alert('Falha ao exportar imagem.'); }
+    }
+
+    async function exportPDFHiRes({
+      selector='#panel-dash', filename='dashboard-hammer.pdf',
+      page='a4', orientation='auto', dpi=300, margin=10
+    }={})
+    {
+      const { jsPDF } = window.jspdf || {};
+      if(!jsPDF) return alert('jsPDF não encontrado.');
+      const html2canvas=window.html2canvas; if(!html2canvas) return alert('html2canvas não encontrado.');
+      const elem=document.querySelector(selector); if(!elem) return alert('Elemento para exportação não encontrado.');
+
+      const dpr = Math.max(2, Math.min(4, window.devicePixelRatio || 1));
+      const canvas = await html2canvas(elem,{
+        scale: (dpi/96) * (dpr>2?2:1),
+        useCORS:true, allowTaint:true, backgroundColor:null,
+        willReadFrequently:true, logging:false,
+        windowWidth: elem.scrollWidth, windowHeight: elem.scrollHeight
+      });
+
+      const origW = canvas.width, origH = canvas.height;
+      const a4mm = { w:210, h:297 };
+      const a3mm = { w:297, h:420 };
+      const fmt = (page.toLowerCase()==='a3')? a3mm : a4mm;
+
+      const wantLandscape = (orientation==='landscape') ||
+                            (orientation==='auto' && origW > origH);
+      const pageWmm = wantLandscape ? fmt.h : fmt.w;
+      const pageHmm = wantLandscape ? fmt.w : fmt.h;
+      const contentWmm = pageWmm - margin*2;
+      const contentHmm = pageHmm - margin*2;
+
+      const pxPerMm = dpi / 25.4;
+      const targetWpx = Math.round(contentWmm * pxPerMm);
+      const scaleToTarget = targetWpx / origW;
+      const scaledHpx = Math.round(origH * scaleToTarget);
+      const pageHpx = Math.round(contentHmm * pxPerMm);
+
+      const pdf = new jsPDF({ unit:'mm', format:(page.toLowerCase()==='a3'?'a3':'a4'), orientation: wantLandscape?'landscape':'portrait', compress:false });
+
+      let offset = 0, pageIndex = 0;
+      const slice = document.createElement('canvas');
+      const sctx  = slice.getContext('2d',{ willReadFrequently:true });
+      slice.width = targetWpx;
+
+      while(offset < scaledHpx){
+        const sliceHpx = Math.min(pageHpx, scaledHpx - offset);
+        slice.height = sliceHpx;
+        sctx.clearRect(0,0,slice.width,slice.height);
+        sctx.drawImage(canvas,
+          0, offset/scaleToTarget, origW, sliceHpx/scaleToTarget,
+          0, 0, targetWpx, sliceHpx
+        );
+        const data = slice.toDataURL('image/jpeg', 0.99);
+        if(pageIndex>0) pdf.addPage();
+        const sliceHmm = sliceHpx / pxPerMm;
+        pdf.addImage(data, 'JPEG', margin, margin, contentWmm, sliceHmm, undefined, 'FAST');
+        offset += sliceHpx;
+        pageIndex++;
+      }
+
+      pdf.save(filename);
+    }
+
+    function setupExports(){
+      const btnPDF=document.getElementById('btn-export-pdf');
+      const btnIMG=document.getElementById('btn-export-img');
+      if(btnPDF) btnPDF.addEventListener('click',()=> exportPDFHiRes({ dpi:300, page:'a4', orientation:'auto', margin:8 }));
+      if(btnIMG) btnIMG.addEventListener('click',()=> exportImage({ format:'jpg', quality:0.98, scale:4 }));
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', ()=>{
+      initTabs(); bindUpload(); bindMapping(); setupCharts();
+      document.getElementById('btn-aplicar-filtros')?.addEventListener('click', renderAll);
+      document.getElementById('btn-limpar-filtros')?.addEventListener('click', ()=>{ const s=document.getElementById('fDateStart'); const e=document.getElementById('fDateEnd'); if(s) s.value=''; if(e) e.value=''; renderAll(); });
+      document.addEventListener('hammer:data-mapped', renderAll);
+      document.addEventListener('hammer:data-edited', renderAll);
+      const restored=restoreSession(); if(!restored) renderAll();
+      document.addEventListener('hammer:data-mapped', ()=>{ document.querySelector('.tab[data-tab="dash"]')?.click(); });
+
+      // editor/export — (corrigido: handlers reais)
+      (function setupEditor(){
+        if(Array.isArray(state.edited)&&state.edited.length){ populateTable(state.edited); }
+        document.addEventListener('hammer:data-mapped',(ev)=>{ const rows=ev.detail?.mapped||state.edited||[]; populateTable(rows); });
+        const $=id=>document.getElementById(id);
+        $('btn-undo')?.addEventListener('click', doUndo);
+        $('btn-redo')?.addEventListener('click', doRedo);
+        $('btn-reset')?.addEventListener('click', doReset);
+        $('btn-apply')?.addEventListener('click', doApply);
+        $('btn-save-session')?.addEventListener('click',()=> alert(saveSession()? 'Sessão salva localmente.' : 'Não foi possível salvar a sessão.'));
+        $('btn-export-csv')?.addEventListener('click', doExportCSV);
+      })();
+
+      setupExports();
+      console.info('Hammer Dashboard pronto.');
+    });
+  })();
+  </script>
+
+  <!-- ===== Firebase (SDK modular v12) + salvar/abrir histórico ===== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup,
+      onAuthStateChanged, signOut as fbSignOut
+    } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, serverTimestamp,
+      query, orderBy, limit, getDocs, doc, getDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOqg6xq4QNjwUTGNCMsewxuvy3flBrmVo",
+      authDomain: "hammer-dashboard.firebaseapp.com",
+      projectId: "hammer-dashboard",
+      storageBucket: "hammer-dashboard.firebasestorage.app",
+      messagingSenderId: "613072365589",
+      appId: "1:613072365589:web:2d2cdb0d21dedc9d04861c"
+    };
+
+    // Init
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+
+    // Expor para eventuais usos no console
+    window.HAMMER_AUTH = auth;
+    window.HAMMER_DB   = db;
+
+    // ===== UI & Auth =====
+    function uiLoginState(user){
+      const $ = (id)=> document.getElementById(id);
+      const who = $('whoami'), btnIn = $('btn-login'), btnOut = $('btn-logout');
+      if(user){
+        if(who) who.textContent = `Olá, ${user.displayName || user.email}`;
+        if(btnIn) btnIn.style.display = 'none';
+        if(btnOut) btnOut.style.display = '';
+      }else{
+        if(who) who.textContent = '';
+        if(btnIn) btnIn.style.display = '';
+        if(btnOut) btnOut.style.display = 'none';
+      }
+    }
+    async function signInGoogle(){
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    }
+    async function signOut(){
+      await fbSignOut(auth);
+    }
+
+    // ===== Snapshots (usa estado global do app) =====
+    const state = window.HammerState;
+    let lastAgg = null;
+    document.addEventListener('hammer:kpis-rendered', ev => { lastAgg = ev.detail?.agg || null; });
+
+    function snapshotPayload(){
+      return {
+        createdAt: Date.now(),
+        maps: state.maps,
+        edited: state.edited,
+        filters: {
+          start: document.getElementById('fDateStart')?.value || null,
+          end:   document.getElementById('fDateEnd')?.value || null
+        },
+        agg: lastAgg
+      };
+    }
+
+    async function saveVersionCloud(){
+      const user = auth.currentUser;
+      if(!user){ alert('Faça login para salvar.'); return; }
+      const payload = snapshotPayload();
+      await addDoc(collection(db,'users',user.uid,'dashboards'),{
+        createdAt: serverTimestamp(),
+        data: payload
+      });
+      alert('Versão salva na nuvem!');
+    }
+
+    async function loadHistory(){
+      const user = auth.currentUser;
+      if(!user){ alert('Faça login.'); return; }
+      const q = query(
+        collection(db,'users',user.uid,'dashboards'),
+        orderBy('createdAt','desc'),
+        limit(25)
+      );
+      const qs = await getDocs(q);
+      const items = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderHistory(items);
+    }
+
+    function renderHistory(items){
+      const wrap = document.getElementById('history-list');
+      const box  = document.getElementById('history-items');
+      if(!wrap || !box) return;
+      if(!items.length){
+        wrap.style.display='';
+        box.innerHTML='<div class="hint">Sem versões salvas ainda.</div>';
+        return;
+      }
+      const fmtDate = (ts) => {
+        try { if(ts?.seconds) return new Date(ts.seconds*1000);
+              if(typeof ts === 'number') return new Date(ts); } catch {}
+        return null;
+      };
+      box.innerHTML = items.map((it) => {
+        const dt = fmtDate(it.createdAt) || fmtDate(it.data?.createdAt);
+        const when = dt ? dt.toLocaleString('pt-BR') : '(sem data)';
+        const kpis = it.data?.agg ? `
+          <div class="hint">Invest: R$ ${Number(it.data.agg.invest||0).toFixed(2)} · Cliques: ${Number(it.data.agg.clicks||0)} · Msg: ${Number(it.data.agg.msg||0)}</div>
+        ` : '';
+        return `
+          <div class="card section" data-id="${it.id}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <strong>Snapshot</strong> <small>${when}</small>
+                ${kpis}
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" data-act="open">Abrir</button>
+                <button class="btn ghost" data-act="delete">Excluir</button>
+                <button class="btn ghost" data-act="export">Exportar .json</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      wrap.style.display='';
+      box.querySelectorAll('.card.section').forEach(card=>{
+        const id = card.getAttribute('data-id');
+        card.querySelector('[data-act="open"]')?.addEventListener('click', () => openSnapshot(id));
+        card.querySelector('[data-act="delete"]')?.addEventListener('click', () => deleteSnapshot(id, card));
+        card.querySelector('[data-act="export"]')?.addEventListener('click', () => exportSnapshot(id));
+      });
+    }
+
+    async function openSnapshot(id){
+      const user = auth.currentUser; if(!user) return;
+      const ref = doc(db,'users',user.uid,'dashboards',id);
+      const snap = await getDoc(ref);
+      const data = snap.data()?.data;
+      if(!data){ alert('Snapshot vazio.'); return; }
+      window.HammerState.maps   = data.maps || window.HammerState.maps;
+      window.HammerState.edited = data.edited || [];
+      if(data.filters){
+        const s=document.getElementById('fDateStart'), e=document.getElementById('fDateEnd');
+        if(s) s.value = data.filters.start || ''; if(e) e.value = data.filters.end || '';
+      }
+      document.dispatchEvent(new CustomEvent('hammer:data-edited', { detail:{ rows: window.HammerState.edited } }));
+      document.querySelector('.tab[data-tab="dash"]')?.click();
+      alert('Versão carregada.');
+    }
+
+    async function deleteSnapshot(id, cardEl){
+      if(!confirm('Excluir esta versão?')) return;
+      const user = auth.currentUser; if(!user) return;
+      await deleteDoc(doc(db,'users',user.uid,'dashboards',id));
+      if(cardEl) cardEl.remove();
+    }
+
+    async function exportSnapshot(id){
+      const user = auth.currentUser; if(!user) return;
+      const snap = await getDoc(doc(db,'users',user.uid,'dashboards',id));
+      const data = snap.data()?.data || {};
+      const blob = new Blob([JSON.stringify(data,null,2)], { type:'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dashboard-snapshot.json';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // Ligações UI
+    window.addEventListener('DOMContentLoaded', () => {
+      const $ = (id)=> document.getElementById(id);
+      $('btn-login')?.addEventListener('click', signInGoogle);
+      $('btn-logout')?.addEventListener('click', signOut);
+      $('btn-save-version')?.addEventListener('click', saveVersionCloud);
+      $('btn-history')?.addEventListener('click', loadHistory);
+      onAuthStateChanged(auth, uiLoginState);
+    });
+  </script>
+</body>
+</html>
